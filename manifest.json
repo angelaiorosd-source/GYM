@@ -2,7 +2,7 @@
   "name": "Cap América — Tracker",
   "short_name": "Cap América",
   "description": "Rastreador de sobrecarga progresiva",
-  "start_url": "/",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0d1117",
   "theme_color": "#0d1117",
