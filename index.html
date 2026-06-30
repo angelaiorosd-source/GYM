@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cap América">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Cap América — Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2330;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --accent:#3b82f6;--accent-dim:rgba(59,130,246,0.12);--accent-glow:rgba(59,130,246,0.25);
+  --text:#e6edf3;--muted:#7d8590;--muted2:#8b949e;
+  --success:#3fb950;--success-dim:rgba(63,185,80,0.12);
+}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;overflow-x:hidden;padding-bottom:80px;padding-top:env(safe-area-inset-top)}
+
+/* HEADER */
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px 0;position:sticky;top:0;z-index:100}
+.header-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:36px;height:36px;background:var(--accent-dim);border:1px solid var(--accent-glow);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.h-title{font-size:15px;font-weight:700;letter-spacing:-0.3px}
+.h-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.day-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{flex-shrink:0;padding:8px 16px;border-radius:10px 10px 0 0;font-size:12px;font-weight:600;cursor:pointer;border:none;color:var(--muted2);background:transparent;position:relative;transition:all .18s;touch-action:manipulation}
+.day-tab.active{color:var(--accent);background:var(--accent-dim)}
+.day-tab.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);border-radius:2px 2px 0 0}
+
+/* MAIN */
+.main{padding:16px;max-width:640px;margin:0 auto}
+.r-tag{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.r-title{font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:14px}
+.r-sub{color:var(--muted);font-weight:400;font-size:16px}
+
+/* PROGRESS */
+.prog-wrap{background:var(--surface2);border-radius:99px;height:4px;overflow:hidden;margin:6px 0 4px}
+.prog-fill{height:100%;background:linear-gradient(90deg,#3b82f6,#818cf8);border-radius:99px;transition:width .4s ease}
+.prog-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-bottom:14px}
+
+/* EXERCISE CARD */
+.ex-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;transition:border-color .2s}
+.ex-card.saved{border-color:var(--success)}
+.ex-meta{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--surface2);color:var(--muted2);border:1px solid var(--border2)}
+.sets-info{font-size:11px;color:var(--muted)}
+.ex-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:14px;line-height:1.3}
+
+/* STEPPER */
+.controls-row{display:flex;gap:12px;margin-bottom:14px}
+.ctrl{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;flex:1}
+.ctrl-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.step-btn{width:44px;height:44px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:24px;font-weight:300;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;touch-action:manipulation;transition:all .12s;user-select:none}
+.step-btn:active{transform:scale(.88);background:var(--accent-dim);border-color:var(--accent)}
+.step-val{font-size:26px;font-weight:800;color:var(--text);text-align:center;flex:1;letter-spacing:-1px;line-height:1}
+.step-unit{font-size:11px;color:var(--muted);font-weight:500;text-align:center;margin-top:2px}
+
+/* TIP */
+.tip{border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.tip.next{background:var(--accent-dim);border:1px solid rgba(59,130,246,.2)}
+.tip.goal{background:var(--success-dim);border:1px solid rgba(63,185,80,.25)}
+.tip-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.tip.next .tip-label{color:var(--accent)}
+.tip.goal .tip-label{color:var(--success)}
+.tip-text{font-size:12px;line-height:1.4}
+.tip.next .tip-text{color:#93bbf8}
+.tip.goal .tip-text{color:#6ee7b7}
+
+/* SAVE BTN */
+.save-btn{width:100%;padding:13px;border-radius:8px;background:var(--accent);border:none;color:#fff;font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation;transition:all .15s}
+.save-btn.done{background:var(--success)}
+.save-btn:active{transform:scale(.97)}
+.date-saved{font-size:10px;color:var(--muted);text-align:right;margin-top:5px}
+
+/* SCIENCE */
+.science{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;display:none}
+.science.open{display:block}
+.sci-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.sci-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.sci-item:last-child{border-bottom:none;padding-bottom:0}
+.sci-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.sci-text{font-size:12px;color:var(--muted2);line-height:1.5}
+.sci-text strong{color:var(--text);display:block;margin-bottom:1px;font-size:12px}
+
+/* TOOLBAR */
+.toolbar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;z-index:100}
+.tool-btn{flex:1;padding:10px 8px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted2);font-size:11px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;touch-action:manipulation;transition:all .15s}
+.tool-btn:active{background:var(--surface2);color:var(--text)}
+.tool-icon{font-size:17px}
+
+/* TOAST */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--surface);border:1px solid var(--border2);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;color:var(--text);opacity:0;transition:all .25s;z-index:200;white-space:nowrap;pointer-events:none;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">⚡</div>
+    <div>
+      <div class="h-title">Capitán América</div>
+      <div class="h-sub">Sobrecarga progresiva · 180 cm · 92 kg</div>
+    </div>
+  </div>
+  <div class="day-tabs" id="dayTabs"></div>
+</div>
+
+<div class="main" id="main"></div>
+
+<div class="toolbar">
+  <button class="tool-btn" onclick="exportData()"><span class="tool-icon">📤</span>Exportar</button>
+  <button class="tool-btn" onclick="toggleScience()"><span class="tool-icon">🧠</span>Ciencia</button>
+  <label class="tool-btn" style="cursor:pointer"><span class="tool-icon">📥</span>Importar<input type="file" id="imp" accept=".json" style="display:none" onchange="importData(event)"></label>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const R=[
+  {id:'lunes',tag:'Lunes',title:'Torso A',sub:'Fuerza',ex:[
+    {n:'Press de banca plano con barra',m:'Pecho',s:4,t:'6-8',w:60,r:8,i:2.5},
+    {n:'Remo Pendlay con barra',m:'Espalda',s:4,t:'6-8',w:50,r:8,i:2.5},
+    {n:'Press militar de pie con barra',m:'Hombros',s:3,t:'8',w:35,r:8,i:2.5},
+    {n:'Jalón al pecho en polea alta',m:'Espalda',s:3,t:'10',w:55,r:10,i:2.5},
+    {n:'Fondos en paralelas',m:'Pecho/Tríceps',s:3,t:'fallo',w:0,r:12,i:1}
+  ]},
+  {id:'martes',tag:'Martes',title:'Pierna A',sub:'Fuerza',ex:[
+    {n:'Sentadilla libre con barra',m:'Cuádriceps',s:4,t:'6-8',w:70,r:8,i:2.5},
+    {n:'Prensa de piernas',m:'Cuádriceps',s:3,t:'10-12',w:140,r:12,i:5},
+    {n:'Extensión de cuádriceps (máquina)',m:'Cuádriceps',s:3,t:'12-15',w:45,r:15,i:2.5},
+    {n:'Curl de pierna acostado',m:'Femorales',s:3,t:'10-12',w:35,r:12,i:2.5},
+    {n:'Elevación de pantorrilla de pie',m:'Pantorrillas',s:4,t:'15',w:40,r:15,i:2.5}
+  ]},
+  {id:'jueves',tag:'Jueves',title:'Torso B',sub:'Hipertrofia',ex:[
+    {n:'Press inclinado con mancuernas',m:'Pecho',s:4,t:'10-12',w:22,r:12,i:2},
+    {n:'Remo con mancuerna a una mano',m:'Espalda',s:4,t:'10',w:24,r:10,i:2},
+    {n:'Elevaciones laterales con mancuernas',m:'Hombros',s:4,t:'12-15',w:10,r:15,i:1},
+    {n:'Curl de bíceps con barra',m:'Bíceps',s:3,t:'10-12',w:25,r:12,i:2.5},
+    {n:'Copa de tríceps a dos manos',m:'Tríceps',s:3,t:'12',w:18,r:12,i:2}
+  ]},
+  {id:'viernes',tag:'Viernes',title:'Pierna B',sub:'Cadena Posterior',ex:[
+    {n:'Peso muerto rumano con barra',m:'Femorales',s:4,t:'8-10',w:65,r:10,i:2.5},
+    {n:'Zancadas con mancuernas',m:'Glúteos',s:3,t:'10',w:14,r:10,i:2},
+    {n:'Prensa de piernas (pies altos)',m:'Femorales',s:3,t:'12',w:120,r:12,i:5},
+    {n:'Curl de pierna sentado',m:'Femorales',s:3,t:'12',w:40,r:12,i:2.5},
+    {n:'Elevación de pantorrilla sentado',m:'Pantorrillas',s:4,t:'15-20',w:30,r:20,i:2.5}
+  ]}
+];
+
+let activeDay='lunes';
+let logs={};
+let sciOpen=false;
+let toastTimer=null;
+
+function load(){
+  try{const d=localStorage.getItem('ca_logs');if(d)logs=JSON.parse(d);}catch(e){}
+  try{const d=localStorage.getItem('ca_day');if(d)activeDay=d;}catch(e){}
+}
+function save(){
+  try{localStorage.setItem('ca_logs',JSON.stringify(logs));}catch(e){}
+  try{localStorage.setItem('ca_day',activeDay);}catch(e){}
+}
+function getLog(dayId,ex){
+  return logs[dayId+'::'+ex.n]||{w:ex.w,r:ex.r,date:null};
+}
+function tip(ex,log){
+  if(ex.t==='fallo')return{text:'Intenta '+(log.r+1)+' repeticiones controladas.',goal:false};
+  const p=ex.t.split('-').map(x=>parseInt(x));
+  const mn=p[0],mx=p[1]||p[0];
+  if(log.r>=mx)return{text:'¡Rango logrado! Sube a '+(log.w+ex.i)+' kg e intenta '+mn+'–'+mx+' reps.',goal:true};
+  return{text:'Mantén '+log.w+' kg — intenta '+(log.r+1)+' hasta '+mx+' reps con técnica estricta.',goal:false};
+}
+function countSaved(dayId){
+  return R.find(x=>x.id===dayId).ex.filter(e=>logs[dayId+'::'+e.n]?.date).length;
+}
+function step(dayId,exName,field,dir){
+  const ex=R.find(r=>r.id===dayId).ex.find(e=>e.n===exName);
+  const key=dayId+'::'+exName;
+  if(!logs[key])logs[key]={w:ex.w,r:ex.r,date:null};
+  if(field==='w') logs[key].w=Math.max(0,Math.round((logs[key].w+dir*ex.i)*10)/10);
+  else logs[key].r=Math.max(0,logs[key].r+dir);
+  save();render();
+}
+function saveEx(dayId,exName){
+  const ex=R.find(r=>r.id===dayId).ex.find(e=>e.n===exName);
+  const key=dayId+'::'+exName;
+  if(!logs[key])logs[key]={w:ex.w,r:ex.r,date:null};
+  logs[key].date=new Date().toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+  save();render();showToast('✓ Guardado');
+}
+function switchDay(id){activeDay=id;save();render();window.scrollTo({top:0,behavior:'smooth'});}
+function toggleScience(){sciOpen=!sciOpen;render();}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function exportData(){
+  const a=document.createElement('a');
+  a.href='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({logs,v:3,date:new Date().toISOString()},null,2));
+  a.download='capam_'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  showToast('📤 Exportado');
+}
+function importData(e){
+  const fr=new FileReader();
+  fr.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.logs){logs=d.logs;save();render();showToast('📥 Importado');}}catch{showToast('Error al leer');}};
+  if(e.target.files[0])fr.readAsText(e.target.files[0]);
+}
+
+function render(){
+  // Tabs
+  document.getElementById('dayTabs').innerHTML=R.map(r=>{
+    const s=countSaved(r.id),tot=r.ex.length,active=r.id===activeDay;
+    const dot=s>0?`<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${s===tot?'#3fb950':'#3b82f6'};margin-left:5px;vertical-align:2px"></span>`:'';
+    return `<button class="day-tab${active?' active':''}" onclick="switchDay('${r.id}')">${r.tag}${dot}</button>`;
+  }).join('');
+
+  const rou=R.find(r=>r.id===activeDay);
+  const sv=countSaved(activeDay),tot=rou.ex.length,pct=Math.round(sv/tot*100);
+
+  let html=`
+    <div class="r-tag">${rou.tag}</div>
+    <div class="r-title">${rou.title} <span class="r-sub">— ${rou.sub}</span></div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+    <div class="prog-labels"><span>${sv} de ${tot} ejercicios registrados hoy</span><span>${pct}%</span></div>
+    <div class="science${sciOpen?' open':''}">
+      <div class="sci-title">Ciencia de hipertrofia</div>
+      <div class="sci-item"><div class="sci-dot" style="background:#3b82f6"></div><div class="sci-text"><strong>Tensión mecánica</strong>Sube el peso de forma controlada (3s bajada). Estimula los mecanorreceptores celulares.</div></div>
+      <div class="sci-item"><div class="sci-dot" style="background:#3fb950"></div><div class="sci-text"><strong>Estrés metabólico</strong>Series de 10–15 reps con pausas cortas. El lactato genera hipertrofia metabólica.</div></div>
+      <div class="sci-item"><div class="sci-dot" style="background:#f0a040"></div><div class="sci-text"><strong>Daño muscular</strong>Microrroturas controladas que activan células satélite para regeneración.</div></div>
+    </div>
+  `;
+
+  rou.ex.forEach(ex=>{
+    const key=activeDay+'::'+ex.n;
+    const log=getLog(activeDay,ex);
+    const t=tip(ex,log);
+    const saved=!!log.date;
+    const wDisp=log.w===0?'PC':log.w;
+    const wUnit=log.w===0?'':'kg';
+    html+=`
+      <div class="ex-card${saved?' saved':''}">
+        <div class="ex-meta">
+          <span class="badge">${ex.m}</span>
+          <span class="sets-info">${ex.s} series · ${ex.t} reps</span>
+        </div>
+        <div class="ex-name">${ex.n}</div>
+        <div class="controls-row">
+          <div class="ctrl">
+            <div class="ctrl-label">Peso</div>
+            <div class="stepper">
+              <button class="step-btn" onclick="step('${activeDay}','${ex.n}','w',-1)">−</button>
+              <div style="flex:1;text-align:center">
+                <div class="step-val">${wDisp}</div>
+                <div class="step-unit">${wUnit}</div>
+              </div>
+              <button class="step-btn" onclick="step('${activeDay}','${ex.n}','w',1)">+</button>
+            </div>
+          </div>
+          <div class="ctrl">
+            <div class="ctrl-label">Repeticiones</div>
+            <div class="stepper">
+              <button class="step-btn" onclick="step('${activeDay}','${ex.n}','r',-1)">−</button>
+              <div style="flex:1;text-align:center">
+                <div class="step-val">${log.r}</div>
+                <div class="step-unit">reps</div>
+              </div>
+              <button class="step-btn" onclick="step('${activeDay}','${ex.n}','r',1)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="tip ${t.goal?'goal':'next'}">
+          <div class="tip-label">${t.goal?'🎯 Meta lograda — siguiente paso':'📈 Objetivo de la semana'}</div>
+          <div class="tip-text">${t.text}</div>
+        </div>
+        <button class="save-btn${saved?' done':''}" onclick="saveEx('${activeDay}','${ex.n}')">
+          ${saved?'✓ Registrado — '+log.date:'Guardar marca de hoy'}
+        </button>
+      </div>
+    `;
+  });
+
+  document.getElementById('main').innerHTML=html;
+}
+
+// Service Worker para offline
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+load();render();
+</script>
+</body>
+</html>
